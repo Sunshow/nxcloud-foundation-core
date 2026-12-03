@@ -1,7 +1,8 @@
 dependencies {
     api(project(":core-json"))
     api(project(":core-base"))
-    compileOnly("com.fasterxml.jackson.core:jackson-databind")
+    compileOnly("tools.jackson.core:jackson-databind")
 
-    testImplementation("com.fasterxml.jackson.core:jackson-databind")
+    testImplementation("tools.jackson.core:jackson-databind")
+    testImplementation("tools.jackson.module:jackson-module-kotlin")
 }

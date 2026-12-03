@@ -1,14 +1,14 @@
 package nxcloud.foundation.core.json.jackson.deserializer
 
-import com.fasterxml.jackson.core.JsonParser
-import com.fasterxml.jackson.databind.DeserializationContext
-import com.fasterxml.jackson.databind.JsonDeserializer
 import io.github.oshai.kotlinlogging.KotlinLogging
 import nxcloud.foundation.core.lang.enumeration.StringSealedEnum
+import tools.jackson.core.JsonParser
+import tools.jackson.databind.DeserializationContext
+import tools.jackson.databind.ValueDeserializer
 
 open class StringSealedEnumJacksonJsonDeserializer<T : StringSealedEnum>(
     private val enumType: Class<T>
-) : JsonDeserializer<T>() {
+) : ValueDeserializer<T>() {
 
     private val logger = KotlinLogging.logger {}
 
@@ -16,11 +16,11 @@ open class StringSealedEnumJacksonJsonDeserializer<T : StringSealedEnum>(
         p: JsonParser,
         ctxt: DeserializationContext
     ): T? {
-        val value: String = p.valueAsString
+        val value: String? = p.valueAsString
 
         return value
-            .let {
-                StringSealedEnum.valueOf(enumType, value)
+            ?.let {
+                StringSealedEnum.valueOf(enumType, it)
             }
     }
 

@@ -1,26 +1,25 @@
 package nxcloud.foundation.core.json.jackson.serializer
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.module.SimpleModule
 import nxcloud.foundation.core.lang.enumeration.YesNoStatus
+import tools.jackson.databind.json.JsonMapper
+import tools.jackson.databind.module.SimpleModule
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 class IntSealedEnumJacksonJsonSerializerTest {
 
-    private val objectMapper = ObjectMapper()
-        .apply {
-            // 注册序列化
-            registerModules(object : SimpleModule() {
-                init {
-                    addSerializer(YesNoStatus::class.java, IntSealedEnumJacksonJsonSerializer())
-                }
-            })
-        }
+    private val objectMapper = JsonMapper.builder()
+        .addModule(object : SimpleModule() {
+            init {
+                addSerializer(YesNoStatus::class.java, IntSealedEnumJacksonJsonSerializer())
+            }
+        })
+        .build()
 
     @Test
     fun testSerialize() {
-        println(objectMapper.writeValueAsString(YesNoStatus.Yes))
-        println(objectMapper.writeValueAsString(YesNoStatus.No))
+        assertEquals("1", objectMapper.writeValueAsString(YesNoStatus.Yes))
+        assertEquals("0", objectMapper.writeValueAsString(YesNoStatus.No))
     }
 
 }

@@ -1,11 +1,11 @@
 [versions]
-org-jetbrains-kotlin = "2.0.21"
-org-springframework-boot = { prefer = "3.5.10" }
-jakarta-persistence = "3.1.0"
+org-jetbrains-kotlin = "2.3.20"
+org-springframework-boot = { prefer = "4.2.0" }
+jakarta-persistence = "3.2.0"
 kotlin-logging-jvm = "7.0.13"
-org-modelmapper = { prefer = "3.2.0" }
-org-glassfish-jakarta-el = "5.0.0-M1"
-org-hibernate = { prefer = "6.6.41.Final" }
+org-modelmapper = { prefer = "3.2.1" }
+org-glassfish-jakarta-el = "5.0.0"
+org-hibernate = { prefer = "7.4.15.Final" }
 org-pf4j = "3.12.1"
 commons-beanutils = { prefer = "1.11.0" }
 
@@ -18,7 +18,7 @@ jakarta-persistence-api = { module = "jakarta.persistence:jakarta.persistence-ap
 kotlin-logging-jvm = { module = "io.github.oshai:kotlin-logging-jvm", version.ref = "kotlin-logging-jvm" }
 modelmapper = { module = "org.modelmapper:modelmapper", version.ref = "org-modelmapper" }
 jakarta-el = { module = "org.glassfish:jakarta.el", version.ref = "org-glassfish-jakarta-el" }
-hibernate-envers = { module = "org.hibernate:hibernate-envers", version.ref = "org-hibernate" }
+hibernate-envers = { module = "org.hibernate.orm:hibernate-envers", version.ref = "org-hibernate" }
 pf4j = { module = "org.pf4j:pf4j", version.ref = "org-pf4j" }
 commons-beanutils = { module = "commons-beanutils:commons-beanutils", version.ref = "commons-beanutils" }
 

@@ -3,6 +3,7 @@ package nxcloud.foundation.core.data.jpa.repository.support
 import io.github.oshai.kotlinlogging.KotlinLogging
 import jakarta.persistence.EntityManager
 import nxcloud.foundation.core.data.jpa.entity.DeletedField
+import org.springframework.data.jpa.domain.DeleteSpecification
 import org.springframework.data.jpa.domain.Specification
 import org.springframework.data.jpa.repository.support.JpaEntityInformation
 import org.springframework.data.jpa.repository.support.JpaEntityInformationSupport
@@ -12,7 +13,7 @@ import org.springframework.transaction.annotation.Transactional
 
 @Repository
 @Transactional(readOnly = true)
-class AdvancedJpaRepository<T : Any, ID>(
+class AdvancedJpaRepository<T : Any, ID : Any>(
     private val entityInformation: JpaEntityInformation<T, *>,
     private val entityManager: EntityManager,
 ) : SimpleJpaRepository<T, ID>(entityInformation, entityManager) {
@@ -50,7 +51,10 @@ class AdvancedJpaRepository<T : Any, ID>(
 
             update.set(root.get("deleted"), System.currentTimeMillis())
 
-            val idPredicate = root.get<Any>(entityInformation.idAttribute.name).`in`(ids.toList())
+            val idAttribute = checkNotNull(entityInformation.idAttribute) {
+                "Entity ${domainClass.name} must have a single id attribute"
+            }
+            val idPredicate = root.get<Any>(idAttribute.name).`in`(ids.toList())
 
             advancedJpaSupporter.composeDataQueryContextSpecification<T>(null)
                 ?.toPredicate(root, cb.createQuery(), cb)
@@ -100,7 +104,8 @@ class AdvancedJpaRepository<T : Any, ID>(
         }
     }
 
-    override fun delete(spec: Specification<T>): Long {
+    @Transactional
+    override fun delete(spec: DeleteSpecification<T>): Long {
         if (advancedJpaSupporter.enableSoftDelete()) {
             val cb = entityManager.criteriaBuilder
             val update = cb.createCriteriaUpdate(domainClass)
@@ -112,16 +117,45 @@ class AdvancedJpaRepository<T : Any, ID>(
 
             update.set(root.get("deleted"), System.currentTimeMillis())
 
-            advancedJpaSupporter.composeDataQueryContextSpecification(spec)!!
-                .toPredicate(root, cb.createQuery(), cb)
-                .also {
+            val predicates = listOfNotNull(
+                spec.toPredicate(root, cb.createCriteriaDelete(domainClass), cb),
+                advancedJpaSupporter.composeDataQueryContextSpecification<T>(null)
+                    ?.toPredicate(root, cb.createQuery(), cb),
+            )
+            if (predicates.isNotEmpty()) {
+                update.where(*predicates.toTypedArray())
+            }
+
+            return entityManager.createQuery(update).executeUpdate().toLong()
+        } else {
+            return super.delete(spec)
+        }
+    }
+
+    @Transactional
+    fun delete(spec: Specification<T>): Long {
+        if (advancedJpaSupporter.enableSoftDelete()) {
+            val cb = entityManager.criteriaBuilder
+            val update = cb.createCriteriaUpdate(domainClass)
+            val root = update.from(domainClass)
+
+            logger.debug {
+                "启用软删除, 仅标记删除时间, domainClass=${domainClass}"
+            }
+
+            update.set(root.get("deleted"), System.currentTimeMillis())
+
+            advancedJpaSupporter.composeDataQueryContextSpecification(spec)
+                ?.toPredicate(root, cb.createQuery(), cb)
+                ?.also {
                     update.where(it)
                 }
 
-            // Execute the update
             return entityManager.createQuery(update).executeUpdate().toLong()
         } else {
-            return super.delete(advancedJpaSupporter.composeDataQueryContextSpecification(spec)!!)
+            return super.delete(DeleteSpecification { root, _, cb ->
+                spec.toPredicate(root, cb.createQuery(), cb)
+            })
         }
     }
 

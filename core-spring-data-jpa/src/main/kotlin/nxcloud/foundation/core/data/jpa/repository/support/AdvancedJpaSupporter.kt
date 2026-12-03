@@ -10,7 +10,7 @@ import nxcloud.foundation.core.spring.support.context.SpringContextHelper
 import org.springframework.data.jpa.domain.Specification
 import org.springframework.data.jpa.repository.support.JpaEntityInformation
 
-class AdvancedJpaSupporter<T>(
+class AdvancedJpaSupporter<T : Any>(
     private val entityInformation: JpaEntityInformation<T, *>,
     private val entityManager: EntityManager,
 ) {
@@ -43,7 +43,7 @@ class AdvancedJpaSupporter<T>(
 
         logger.debug { "启用全局软删除处理" }
 
-        var softDeleteSpecification: Specification<S> = Specification.where(spec)
+        var softDeleteSpecification: Specification<S> = spec ?: Specification.unrestricted()
 
         when (context.queryMode) {
             DataQueryMode.NotDeleted -> {
