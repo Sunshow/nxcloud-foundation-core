@@ -3,5 +3,5 @@ dependencies {
     compileOnly("jakarta.validation:jakarta.validation-api")
 
     testImplementation("org.hibernate.validator:hibernate-validator")
-    testImplementation(libs.jakarta.el)
+    testImplementation("org.glassfish.expressly:expressly:6.0.0")
 }

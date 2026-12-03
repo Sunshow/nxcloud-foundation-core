@@ -11,6 +11,7 @@ import org.hibernate.boot.spi.InFlightMetadataCollector
 import org.hibernate.boot.spi.MetadataBuildingContext
 import org.hibernate.engine.spi.FilterDefinition
 import org.hibernate.mapping.PersistentClass
+import org.hibernate.metamodel.mapping.JdbcMapping
 import org.hibernate.type.StandardBasicTypes
 import org.springframework.core.annotation.AnnotationUtils
 
@@ -36,17 +37,19 @@ class HibernateSoftDeleteMetadataContributor : AdditionalMappingContributor {
     }
 
     private fun registerFilterDefinitions(metadata: InFlightMetadataCollector) {
-        val longType = metadata.typeConfiguration.basicTypeRegistry.resolve(StandardBasicTypes.LONG)
+        val longType: JdbcMapping = checkNotNull(
+            metadata.typeConfiguration.basicTypeRegistry.resolve(StandardBasicTypes.LONG)
+        ) { "Unable to resolve Hibernate StandardBasicTypes.LONG" }
 
         addFilterDefinition(
             metadata,
             FilterDefinition(
                 JpaConstants.FILTER_NOT_DELETED,
                 NOT_DELETED_CONDITION,
-                emptyMap(),
-                emptyMap(),
                 true,
                 true,
+                emptyMap(),
+                emptyMap(),
             )
         )
         addFilterDefinition(
@@ -54,10 +57,10 @@ class HibernateSoftDeleteMetadataContributor : AdditionalMappingContributor {
             FilterDefinition(
                 JpaConstants.FILTER_DELETED_AFTER,
                 DELETED_AFTER_CONDITION,
-                mapOf(JpaConstants.FILTER_PARAMETER_DELETED_AFTER to longType),
-                emptyMap(),
                 false,
                 true,
+                mapOf(JpaConstants.FILTER_PARAMETER_DELETED_AFTER to longType),
+                emptyMap(),
             )
         )
         addFilterDefinition(
@@ -65,10 +68,10 @@ class HibernateSoftDeleteMetadataContributor : AdditionalMappingContributor {
             FilterDefinition(
                 JpaConstants.FILTER_DELETED_BEFORE,
                 DELETED_BEFORE_CONDITION,
-                mapOf(JpaConstants.FILTER_PARAMETER_DELETED_BEFORE to longType),
-                emptyMap(),
                 false,
                 true,
+                mapOf(JpaConstants.FILTER_PARAMETER_DELETED_BEFORE to longType),
+                emptyMap(),
             )
         )
     }

@@ -85,6 +85,7 @@ subprojects {
 
     tasks.withType<Test> {
         useJUnitPlatform()
+        failOnNoDiscoveredTests = false
         jvmArgs = jvmArgs!! + listOf(
             "-XX:+HeapDumpOnOutOfMemoryError"
         )
@@ -104,14 +105,14 @@ subprojects {
         testImplementation("org.jetbrains.kotlin:kotlin-test")
         testImplementation("org.junit.jupiter:junit-jupiter-api")
         testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine")
-        testRuntimeOnly("org.junit.vintage:junit-vintage-engine")
+        testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     }
 
 }
 
 subprojects {
     // 发布 release
-    version = "0.9.6"
+    version = "1.0.0"
 
     if (project.name == "core-bom") {
         return@subprojects
@@ -196,6 +197,7 @@ subprojects {
     }
 
     signing {
+        isRequired = gradle.taskGraph.allTasks.any { it.name.contains("PublicationToMavenRepository") }
         sign(publishing.publications["mavenJava"])
     }
 

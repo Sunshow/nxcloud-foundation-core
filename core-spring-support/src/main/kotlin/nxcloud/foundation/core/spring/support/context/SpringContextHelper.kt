@@ -21,12 +21,12 @@ object SpringContextHelper {
     }
 
     @JvmStatic
-    fun <T> getBean(clazz: Class<T>): T {
+    fun <T : Any> getBean(clazz: Class<T>): T {
         return applicationContext.getBean(clazz)
     }
 
     @JvmStatic
-    fun <T> getBean(beanName: String, clazz: Class<T>): T {
+    fun <T : Any> getBean(beanName: String, clazz: Class<T>): T {
         return applicationContext.getBean(beanName, clazz)
     }
 
@@ -40,7 +40,7 @@ object SpringContextHelper {
     }
 
     @JvmStatic
-    fun <T> getBeanNullable(clazz: Class<T>): T? {
+    fun <T : Any> getBeanNullable(clazz: Class<T>): T? {
         return try {
             getBean(clazz)
         } catch (e: NoSuchBeanDefinitionException) {
@@ -49,7 +49,7 @@ object SpringContextHelper {
     }
 
     @JvmStatic
-    fun <T> getBeanNullable(beanName: String, clazz: Class<T>): T? {
+    fun <T : Any> getBeanNullable(beanName: String, clazz: Class<T>): T? {
         return try {
             getBean(beanName, clazz)
         } catch (e: NoSuchBeanDefinitionException) {
@@ -58,7 +58,7 @@ object SpringContextHelper {
     }
 
     @JvmStatic
-    fun <T> getBeansOfType(clazz: Class<T>): Map<String, T> {
+    fun <T : Any> getBeansOfType(clazz: Class<T>): Map<String, T> {
         return applicationContext.getBeansOfType(clazz)
     }
 

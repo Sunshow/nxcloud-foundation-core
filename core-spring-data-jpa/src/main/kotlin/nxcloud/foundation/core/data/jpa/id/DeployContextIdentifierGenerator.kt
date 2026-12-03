@@ -3,7 +3,6 @@ package nxcloud.foundation.core.data.jpa.id
 import io.github.oshai.kotlinlogging.KotlinLogging
 import nxcloud.foundation.core.idgenerator.IdGeneratorFacade
 import nxcloud.foundation.core.spring.support.context.SpringContextHelper
-import org.hibernate.MappingException
 import org.hibernate.engine.spi.SharedSessionContractImplementor
 import org.hibernate.id.IdentifierGenerator
 import org.hibernate.service.ServiceRegistry
@@ -22,7 +21,7 @@ class DeployContextIdentifierGenerator : IdentifierGenerator {
 
     private lateinit var serviceRegistry: ServiceRegistry
 
-    private lateinit var entityName: String
+    private var entityName: String? = null
 
     private val identifierGenerator: IdGeneratorFacade<Long> by lazy {
         SpringContextHelper.getBean(
@@ -35,13 +34,6 @@ class DeployContextIdentifierGenerator : IdentifierGenerator {
 
     override fun generate(session: SharedSessionContractImplementor, obj: Any): Serializable {
         logger.debug { "generate id for $obj" }
-
-//        val generatorFactory = serviceRegistry.getService(MutableIdentifierGeneratorFactory::class.java)
-//
-//        val generator = generatorFactory.createIdentifierGenerator("identity", type, params)
-//        generator.configure(type, params, serviceRegistry)
-//
-//        return generator.generate(session, obj)
 
         val assignedId = session.getEntityPersister(entityName, obj).getIdentifier(obj, session)
         if (assignedId != null && assignedId.toString().toLong() > 0) {
@@ -63,7 +55,8 @@ class DeployContextIdentifierGenerator : IdentifierGenerator {
         this.params = params
         this.serviceRegistry = serviceRegistry
 
-        entityName = params.getProperty(IdentifierGenerator.ENTITY_NAME) ?: throw MappingException("no entity name")
+        entityName = params.getProperty(IdentifierGenerator.ENTITY_NAME)
+            ?: params.getProperty(IdentifierGenerator.JPA_ENTITY_NAME)
     }
 
 }

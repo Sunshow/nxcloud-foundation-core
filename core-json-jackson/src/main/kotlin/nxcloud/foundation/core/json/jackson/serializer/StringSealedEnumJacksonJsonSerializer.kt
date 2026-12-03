@@ -1,13 +1,13 @@
 package nxcloud.foundation.core.json.jackson.serializer
 
-import com.fasterxml.jackson.core.JsonGenerator
-import com.fasterxml.jackson.databind.JsonSerializer
-import com.fasterxml.jackson.databind.SerializerProvider
 import nxcloud.foundation.core.lang.enumeration.StringSealedEnum
+import tools.jackson.core.JsonGenerator
+import tools.jackson.databind.SerializationContext
+import tools.jackson.databind.ValueSerializer
 
-open class StringSealedEnumJacksonJsonSerializer : JsonSerializer<StringSealedEnum>() {
+open class StringSealedEnumJacksonJsonSerializer : ValueSerializer<StringSealedEnum>() {
 
-    override fun serialize(value: StringSealedEnum, gen: JsonGenerator, serializers: SerializerProvider) {
+    override fun serialize(value: StringSealedEnum, gen: JsonGenerator, ctxt: SerializationContext) {
         gen.writeString(value.value)
     }
 

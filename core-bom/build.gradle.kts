@@ -88,5 +88,6 @@ publishing {
 }
 
 signing {
+    isRequired = gradle.taskGraph.allTasks.any { it.name.contains("PublicationToMavenRepository") }
     sign(publishing.publications["mavenPlatform"])
 }

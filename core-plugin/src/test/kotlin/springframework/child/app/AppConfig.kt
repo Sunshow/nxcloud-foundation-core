@@ -1,7 +1,7 @@
 package springframework.child.app
 
-import org.springframework.boot.autoconfigure.web.servlet.DispatcherServletAutoConfiguration
-import org.springframework.boot.autoconfigure.web.servlet.WebMvcProperties
+import org.springframework.boot.webmvc.autoconfigure.DispatcherServletAutoConfiguration
+import org.springframework.boot.webmvc.autoconfigure.WebMvcProperties
 import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.ApplicationContext
 import org.springframework.context.annotation.AnnotationConfigApplicationContext

@@ -1,6 +1,6 @@
 package springframework.child.controller
 
-import org.springframework.boot.autoconfigure.web.servlet.WebMvcProperties
+import org.springframework.boot.webmvc.autoconfigure.WebMvcProperties
 import org.springframework.context.ApplicationContext
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.ComponentScan
